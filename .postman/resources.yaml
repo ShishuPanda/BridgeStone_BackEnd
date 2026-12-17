@@ -1,0 +1,8 @@
+workspace:
+  id: "9c9b0af3-31e1-43c4-a051-f665867e3dc0"
+  name: ShishuPanda/BridgeStone_BackEnd
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/Game Backend API: 36942959-4504ac0b-d79b-42fd-9156-6fb4b7afb5dd

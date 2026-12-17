@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/leaderboard?limit=10"
+method: GET
+queryParams:
+  limit: "10"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200 OK', () => pm.response.to.have.status(200));
+      pm.test('Returns ranked players list', () => {
+        const json = pm.response.json();
+        pm.expect(json.players).to.be.an('array');
+        if (json.players.length > 0) {
+          pm.expect(json.players[0].rank).to.eql(1);
+        }
+      });
+    language: text/javascript
+order: 6000

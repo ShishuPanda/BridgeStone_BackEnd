@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/players"
+method: POST
+headers:
+  Content-Type: application/json
+  X-API-Key: "{{apiKey}}"
+body:
+  type: text
+  content: |-
+    {
+      "username": "{{demoUsername}}",
+      "coins": 100
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const suffix = Date.now().toString().slice(-5);
+      pm.collectionVariables.set('demoUsername', `demo_knight_${suffix}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201 Created', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      if (json && json.id) {
+        pm.collectionVariables.set('playerId', String(json.id));
+      }
+    language: text/javascript
+order: 2000

@@ -1,0 +1,8 @@
+$kind: collection
+id: 7f3c8d20-5c4a-4e8a-9b1f-1a2b3c4d5e6f
+description: Complete REST/JSON backend collection for Player Profile, Inventory, Run Progress, Leaderboard, and Error Handling.
+variables:
+  baseUrl: http://localhost:3000
+  apiKey: dev-secret-key-change-me
+  playerId: "1"
+  demoUsername: demo_knight

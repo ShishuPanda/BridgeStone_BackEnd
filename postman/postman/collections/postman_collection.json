@@ -1,0 +1,397 @@
+{
+  "info": {
+    "name": "Game Backend API",
+    "_postman_id": "7f3c8d20-5c4a-4e8a-9b1f-1a2b3c4d5e6f",
+    "description": "Complete REST/JSON backend collection for Player Profile, Inventory, Run Progress, Leaderboard, and Error Handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": "dev-secret-key-change-me"
+    },
+    {
+      "key": "playerId",
+      "value": "1"
+    },
+    {
+      "key": "demoUsername",
+      "value": "demo_knight"
+    }
+  ],
+  "item": [
+    {
+      "name": "Core Endpoints",
+      "item": [
+        {
+          "name": "1. Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Database is connected', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "  pm.expect(json.database).to.eql('connected');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "2. Create Player",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now().toString().slice(-5);",
+                  "pm.collectionVariables.set('demoUsername', `demo_knight_${suffix}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json && json.id) {",
+                  "  pm.collectionVariables.set('playerId', String(json.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{demoUsername}}\",\n  \"coins\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players"]
+            }
+          }
+        },
+        {
+          "name": "3. Get Player Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has inventory array', () => {",
+                  "  pm.expect(pm.response.json().inventory).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/{{playerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players", "{{playerId}}"]
+            }
+          }
+        },
+        {
+          "name": "4. Grant / Purchase Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns itemCode and quantity', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.itemCode).to.eql('health_potion');",
+                  "  pm.expect(json.quantity).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"health_potion\",\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/{{playerId}}/inventory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players", "{{playerId}}", "inventory"]
+            }
+          }
+        },
+        {
+          "name": "5. Submit Run / Update Score & Coins",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('High score is at least 1200', () => {",
+                  "  pm.expect(pm.response.json().highScore).to.be.at.least(1200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scoreEarned\": 1200,\n  \"coinsEarned\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/{{playerId}}/runs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players", "{{playerId}}", "runs"]
+            }
+          }
+        },
+        {
+          "name": "6. Top Leaderboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns ranked players list', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.players).to.be.an('array');",
+                  "  if (json.players.length > 0) {",
+                  "    pm.expect(json.players[0].rank).to.eql(1);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leaderboard?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "leaderboard"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error & Validation Demos",
+      "item": [
+        {
+          "name": "401 Unauthorized (Missing API Key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Error code is UNAUTHORIZED', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"unauthorized_user\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players"]
+            }
+          }
+        },
+        {
+          "name": "409 Conflict (Duplicate Username)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Error code is USERNAME_CONFLICT', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('USERNAME_CONFLICT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pro_gamer\",\n  \"coins\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players"]
+            }
+          }
+        },
+        {
+          "name": "400 Validation Error (Invalid Quantity)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Error code is VALIDATION_ERROR', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"health_potion\",\n  \"quantity\": -5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/{{playerId}}/inventory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players", "{{playerId}}", "inventory"]
+            }
+          }
+        },
+        {
+          "name": "404 Not Found (Unknown Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Error code is PLAYER_NOT_FOUND', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PLAYER_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "players", "999999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

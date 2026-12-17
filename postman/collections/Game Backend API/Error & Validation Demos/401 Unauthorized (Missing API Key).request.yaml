@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/players"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "username": "unauthorized_user"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 401 Unauthorized', () => pm.response.to.have.status(401));
+      pm.test('Error code is UNAUTHORIZED', () => {
+        pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED');
+      });
+    language: text/javascript
+order: 1000
