@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "Game Backend API",
+    "_postman_id": "7f3c8d20-5c4a-4e8a-9b1f-1a2b3c4d5e6f",
+    "description": "REST/JSON backend collection for Player Profile, Inventory, Run Progress, and Leaderboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": "dev-secret-key-change-me"
+    },
+    {
+      "key": "playerId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Create Player",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo_knight\",\n  \"coins\": 100\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/players",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "players"]
+        }
+      }
+    },
+    {
+      "name": "3. Get Player Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/players/{{playerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "players", "{{playerId}}"]
+        }
+      }
+    },
+    {
+      "name": "4. Grant / Purchase Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemCode\": \"health_potion\",\n  \"quantity\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/players/{{playerId}}/inventory",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "players", "{{playerId}}", "inventory"]
+        }
+      }
+    },
+    {
+      "name": "5. Submit Run / Update Score & Coins",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scoreEarned\": 1200,\n  \"coinsEarned\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/players/{{playerId}}/runs",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "players", "{{playerId}}", "runs"]
+        }
+      }
+    },
+    {
+      "name": "6. Top Leaderboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/leaderboard?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "leaderboard"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
